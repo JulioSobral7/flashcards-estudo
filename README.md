@@ -2,7 +2,9 @@
 
 Flashcards para revisão pessoal de programação e IA.
 
-**Status:** planejamento. Ainda não há flashcards. O andamento está no [CHECKLIST.md](CHECKLIST.md).
+**Status:** início do piloto. O andamento está no [CHECKLIST.md](CHECKLIST.md).
+
+**Página:** https://juliosobral7.github.io/flashcards-estudo/
 
 ## Objetivo
 
@@ -37,6 +39,8 @@ As metas são um ponto de partida (180 cards no total). Temas novos, como Git, S
 flashcards-estudo/
 ├── README.md
 ├── CHECKLIST.md
+├── modelos/
+│   └── card.md
 ├── cards/
 │   ├── cpp/
 │   ├── csharp/

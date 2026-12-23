@@ -9,8 +9,8 @@
 - [ ] Decidir a ordem de estudo dos temas
 
 ## Fase 1: estrutura
-- [ ] Criar as pastas em `cards/`
-- [ ] Criar um modelo de card
+- [ ] Criar as pastas em `cards/` (feita: visao-computacional)
+- [x] Criar um modelo de card (modelos/card.md)
 - [ ] Listar as fontes de referência de cada tema
 
 ## Fase 2: piloto

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards de Estudo</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  .card { border: 1px solid #8886; border-radius: 12px; padding: 20px; }
+  summary { cursor: pointer; font-weight: 600; margin: 12px 0; }
+  pre { overflow-x: auto; background: #8882; padding: 12px; border-radius: 8px; font-size: 14px; }
+  img { max-width: 100%; height: auto; background: #fff; border-radius: 8px; }
+  .meta { font-size: 14px; opacity: .75; }
+</style>
+</head>
+<body>
+<h1>Flashcards de Estudo</h1>
+<p class="meta">Visão computacional · básico</p>
+<article class="card">
+  <h2>O que é uma convolução em uma imagem e para que serve?</h2>
+  <details>
+    <summary>Mostrar resposta</summary>
+    <p>É deslizar uma pequena matriz (kernel) sobre a imagem: cada pixel de saída é a soma ponderada dos vizinhos pelos valores do kernel.
+    Conforme os pesos, o filtro borra, realça ou detecta bordas. Nas CNNs, os pesos são aprendidos no treinamento.</p>
+    <pre><code>import cv2
+import numpy as np
+
+img = cv2.imread("foto.jpg", cv2.IMREAD_GRAYSCALE)
+kernel = np.ones((3, 3), np.float32) / 9   # média 3x3: borra a imagem
+saida = cv2.filter2D(img, -1, kernel)      # calcula correlação; igual à convolução se o kernel for simétrico</code></pre>
+    <img src="img/convolucao.png" alt="Três imagens: a original com ruído, a borrada pela média 3x3 e as bordas detectadas pelo Laplaciano">
+    <p class="meta">Gráfico gerado por <code>scripts/gerar_grafico.py</code>.
+    Fonte: <a href="https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html">tutorial de filtros do OpenCV</a></p>
+  </details>
+</article>
+</body>
+</html>
