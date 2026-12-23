@@ -2,7 +2,7 @@
 
 Flashcards para revisão pessoal de programação e IA.
 
-**Status:** início do piloto. O andamento está no [CHECKLIST.md](CHECKLIST.md).
+**Status:** 280 cards escritos, em revisão. Veja o [índice dos cards](cards/README.md) e o [CHECKLIST.md](CHECKLIST.md). Os temas Algoritmos, Matemática e Otimização, e os assuntos com fonte em livro, vieram da biblioteca de estudo.
 
 **Página:** https://juliosobral7.github.io/flashcards-estudo/
 
@@ -40,7 +40,8 @@ flashcards-estudo/
 ├── README.md
 ├── CHECKLIST.md
 ├── modelos/
-│   └── card.md
+│   ├── card.md
+│   └── flashcard-ideal.md
 ├── cards/
 │   ├── cpp/
 │   ├── csharp/
@@ -51,20 +52,13 @@ flashcards-estudo/
     └── exportar_anki.py
 ```
 
-## Formato proposto de um card
+## Formato dos cards
 
-```markdown
-## Pergunta objetiva?
-
-Resposta curta, de 1 a 4 linhas, com um exemplo de código se ajudar.
-
-Nível: básico | intermediário | avançado
-Fonte: link ou livro
-```
+A estrutura e o nível de detalhe estão em [modelos/flashcard-ideal.md](modelos/flashcard-ideal.md). O modelo em branco é [modelos/card.md](modelos/card.md).
 
 ## Regras para escrever cards
 
-- Uma ideia por card
+- Uma pergunta por card
 - Perguntar "por quê" e "quando usar", não só "o que é"
 - Escrever a resposta com as próprias palavras
 - Conferir o conteúdo em uma fonte confiável

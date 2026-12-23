@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards de Estudo</title>
+<meta name="claude:search" content="Flashcards de estudo de programação e IA, separados por tema e assunto. Escolha um filtro, leia a pergunta com a resposta e avance.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  .card { border: 1px solid #8886; border-radius: 12px; padding: 20px; }
+  summary { cursor: pointer; font-weight: 600; margin: 12px 0; }
+  pre { overflow-x: auto; background: #8882; padding: 12px; border-radius: 8px; font-size: 14px; }
+  img { max-width: 100%; height: auto; background: #fff; border-radius: 8px; }
+  h2 { line-height: 1.3; }
+  h3 { font-size: 1rem; margin: 24px 0 8px; border-bottom: 1px solid #8886; padding-bottom: 4px; }
+  .formula { overflow-x: auto; background: #8882; border-radius: 8px; padding: 4px 8px; font-size: 1.1rem; text-align: center; }
+  .formula .katex-display > .katex { display: inline-block; white-space: nowrap; }
+  .meta { font-size: 14px; opacity: .75; }
+  @media (max-width: 480px) { body { padding: 12px 8px; } .card { padding: 14px; } }
+  .filtros, .nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  select, button { font: inherit; color: inherit; background: #8882; border: 1px solid #8886; border-radius: 8px; padding: 8px 12px; min-width: 0; }
+  option { color: #000; background: #fff; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .filtros select { flex: 1 1 180px; }
+  .nav button { flex: 1; }
+  table td { border: 1px solid #8886; padding: 4px 10px; }
+  code { overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Flashcards de Estudo</h1>
+<div class="filtros">
+  <select id="tema" aria-label="Tema"></select>
+  <select id="assunto" aria-label="Assunto"></select>
+  <button id="embaralhar">Embaralhar</button>
+</div>
+<p class="meta" id="posicao" aria-live="polite"></p>
+<article class="card">
+  <h2 id="pergunta"></h2>
+  <div id="resposta"></div>
+</article>
+<div class="nav">
+  <button id="anterior">← Anterior</button>
+  <button id="proximo">Próximo →</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script>
+const CARDS = __CARDS__;
+const $ = id => document.getElementById(id);
+let fila = [], i = 0;
+
+function opcoes(select, rotulo, valores) {
+  select.replaceChildren(new Option(rotulo, ""), ...[...new Set(valores)].map(v => new Option(v, v)));
+}
+
+function ajustar() {
+  for (const el of document.querySelectorAll(".formula")) {
+    const eq = el.querySelector(".katex-display > .katex");
+    if (!eq) continue;
+    el.style.fontSize = "";
+    const s = getComputedStyle(el);
+    const livre = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    if (livre > 0 && eq.offsetWidth > livre)
+      el.style.fontSize = parseFloat(s.fontSize) * livre / eq.offsetWidth * 0.98 + "px";
+  }
+}
+
+function desenhar() {
+  const c = fila[i];
+  $("posicao").textContent = `${i + 1} de ${fila.length} · ${c.tema} › ${c.assunto}`;
+  $("pergunta").innerHTML = c.p;
+  $("resposta").innerHTML = c.r;
+  $("anterior").disabled = i === 0;
+  $("proximo").disabled = i === fila.length - 1;
+  if (window.katex)
+    for (const el of document.querySelectorAll(".formula"))
+      katex.render(el.textContent, el, { displayMode: true, throwOnError: false });
+  ajustar();
+}
+
+function filtrar() {
+  fila = CARDS.filter(c => (!$("tema").value || c.tema === $("tema").value)
+                        && (!$("assunto").value || c.assunto === $("assunto").value));
+  i = 0;
+  desenhar();
+}
+
+function mudarTema() {
+  opcoes($("assunto"), "Todos os assuntos",
+         CARDS.filter(c => c.tema === $("tema").value).map(c => c.assunto));
+  $("assunto").disabled = !$("tema").value;
+  filtrar();
+}
+
+function andar(passo) {
+  if (fila[i + passo]) { i += passo; desenhar(); }
+}
+
+$("tema").onchange = mudarTema;
+$("assunto").onchange = filtrar;
+$("anterior").onclick = () => andar(-1);
+$("proximo").onclick = () => andar(1);
+$("embaralhar").onclick = () => {
+  for (let a = fila.length - 1; a > 0; a--) {
+    const b = Math.floor(Math.random() * (a + 1));
+    [fila[a], fila[b]] = [fila[b], fila[a]];
+  }
+  i = 0;
+  desenhar();
+};
+addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === "ArrowLeft") andar(-1);
+  if (e.key === "ArrowRight") andar(1);
+});
+addEventListener("resize", ajustar);
+document.fonts.addEventListener("loadingdone", ajustar);
+
+opcoes($("tema"), "Todos os temas", CARDS.map(c => c.tema));
+mudarTema();
+</script>
+</body>
+</html>
