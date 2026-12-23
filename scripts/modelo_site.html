@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flashcards de Estudo</title>
-<meta name="claude:search" content="Flashcards de estudo de programação e IA, separados por tema e assunto. Escolha um filtro, leia a pergunta com a resposta e avance.">
+<meta name="claude:search" content="Flashcards de estudo de programação e IA, separados por tema e assunto. Escolha um tema na página inicial, leia a pergunta com a resposta e avance.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <style>
   :root { color-scheme: light dark; }
@@ -30,24 +30,38 @@
   code { overflow-wrap: anywhere; }
   pre code { overflow-wrap: normal; }
   a { overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+  .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .temas button { text-align: left; padding: 18px 14px; font-weight: 600; }
+  .temas small { display: block; font-weight: 400; opacity: .75; }
 </style>
 </head>
 <body>
 <h1>Flashcards de Estudo</h1>
-<div class="filtros">
-  <select id="tema" aria-label="Tema"></select>
-  <select id="assunto" aria-label="Assunto"></select>
-  <button id="embaralhar">Embaralhar</button>
-</div>
-<p class="meta" id="posicao" aria-live="polite"></p>
-<article class="card">
-  <h2 id="pergunta"></h2>
-  <div id="resposta"></div>
-</article>
-<div class="nav">
-  <button id="anterior">← Anterior</button>
-  <button id="proximo">Próximo →</button>
-</div>
+<main id="inicio">
+  <p>Escolha um tema:</p>
+  <div class="temas" id="temas"></div>
+</main>
+<main id="estudo" hidden>
+  <div class="filtros">
+    <button id="voltar">← Temas</button>
+    <select id="assunto" aria-label="Assunto"></select>
+    <button id="embaralhar">Embaralhar</button>
+  </div>
+  <p class="meta" id="posicao" aria-live="polite"></p>
+  <div class="nav">
+    <button class="anterior">← Anterior</button>
+    <button class="proximo">Próximo →</button>
+  </div>
+  <article class="card">
+    <h2 id="pergunta"></h2>
+    <div id="resposta"></div>
+  </article>
+  <div class="nav">
+    <button class="anterior">← Anterior</button>
+    <button class="proximo">Próximo →</button>
+  </div>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
 <script>
 const CARDS = __CARDS__;
@@ -75,36 +89,62 @@ function desenhar() {
   $("posicao").textContent = `${i + 1} de ${fila.length} · ${c.tema} › ${c.assunto}`;
   $("pergunta").innerHTML = c.p;
   $("resposta").innerHTML = c.r;
-  $("anterior").disabled = i === 0;
-  $("proximo").disabled = i === fila.length - 1;
+  for (const b of document.querySelectorAll(".anterior")) b.disabled = i === 0;
+  for (const b of document.querySelectorAll(".proximo")) b.disabled = i === fila.length - 1;
   if (window.katex)
     for (const el of document.querySelectorAll(".formula"))
       katex.render(el.textContent, el, { displayMode: true, throwOnError: false });
   ajustar();
 }
 
+// o endereço guarda o tema (#cpp, #ia...), assim o botão voltar do celular funciona
+const slug = nome => nome === "C++" ? "cpp" : nome === "C#" ? "csharp"
+  : nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const TEMAS = [...new Set(CARDS.map(c => c.tema))];
+let tema = "";
+
 function filtrar() {
-  fila = CARDS.filter(c => (!$("tema").value || c.tema === $("tema").value)
+  fila = CARDS.filter(c => (!tema || c.tema === tema)
                         && (!$("assunto").value || c.assunto === $("assunto").value));
   i = 0;
   desenhar();
 }
 
-function mudarTema() {
-  opcoes($("assunto"), "Todos os assuntos",
-         CARDS.filter(c => c.tema === $("tema").value).map(c => c.assunto));
-  $("assunto").disabled = !$("tema").value;
+function rota() {
+  const h = location.hash.slice(1);
+  const achado = TEMAS.find(n => slug(n) === h);
+  const estudando = h === "todos" || achado !== undefined;
+  $("inicio").hidden = estudando;
+  $("estudo").hidden = !estudando;
+  scrollTo(0, 0);
+  if (!estudando) return;
+  tema = achado || "";
+  opcoes($("assunto"), "Todos os assuntos", CARDS.filter(c => c.tema === tema).map(c => c.assunto));
+  $("assunto").hidden = !tema;
   filtrar();
 }
 
 function andar(passo) {
-  if (fila[i + passo]) { i += passo; desenhar(); }
+  if (!fila[i + passo]) return;
+  i += passo;
+  desenhar();
+  // quem usou o botão de baixo volta para o começo do próximo card
+  if ($("posicao").getBoundingClientRect().top < 0) $("posicao").scrollIntoView();
 }
 
-$("tema").onchange = mudarTema;
+function botaoTema(nome, destino, total) {
+  const b = document.createElement("button");
+  const s = document.createElement("small");
+  s.textContent = `${total} cards`;
+  b.append(nome, s);
+  b.onclick = () => { location.hash = destino; };
+  return b;
+}
+
 $("assunto").onchange = filtrar;
-$("anterior").onclick = () => andar(-1);
-$("proximo").onclick = () => andar(1);
+$("voltar").onclick = () => { location.hash = "inicio"; };
+for (const b of document.querySelectorAll(".anterior")) b.onclick = () => andar(-1);
+for (const b of document.querySelectorAll(".proximo")) b.onclick = () => andar(1);
 $("embaralhar").onclick = () => {
   for (let a = fila.length - 1; a > 0; a--) {
     const b = Math.floor(Math.random() * (a + 1));
@@ -114,15 +154,18 @@ $("embaralhar").onclick = () => {
   desenhar();
 };
 addEventListener("keydown", e => {
-  if (e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "SELECT" || $("estudo").hidden) return;
   if (e.key === "ArrowLeft") andar(-1);
   if (e.key === "ArrowRight") andar(1);
 });
 addEventListener("resize", ajustar);
 document.fonts.addEventListener("loadingdone", ajustar);
 
-opcoes($("tema"), "Todos os temas", CARDS.map(c => c.tema));
-mudarTema();
+$("temas").append(
+  ...TEMAS.map(n => botaoTema(n, slug(n), CARDS.filter(c => c.tema === n).length)),
+  botaoTema("Todos os temas", "todos", CARDS.length));
+addEventListener("hashchange", rota);
+rota();
 </script>
 </body>
 </html>
